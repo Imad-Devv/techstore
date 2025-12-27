@@ -1,0 +1,40 @@
+spring:
+  application:
+    name: product-service-test
+
+  # H2 Database for tests
+  datasource:
+    url: jdbc:h2:mem:testdb;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+
+  # JPA Configuration
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    show-sql: false
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+
+  # Flyway désactivé pour les tests
+  flyway:
+    enabled: false
+
+  # Redis désactivé pour les tests
+  cache:
+    type: none
+
+# Eureka désactivé pour les tests
+eureka:
+  client:
+    enabled: false
+    register-with-eureka: false
+    fetch-registry: false
+
+# Logging minimal pour les tests
+logging:
+  level:
+    root: WARN
+    com.techstore: INFO
