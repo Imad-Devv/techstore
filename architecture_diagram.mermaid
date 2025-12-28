@@ -1,0 +1,160 @@
+graph TB
+    subgraph "Client Layer"
+        CLIENT[🌐 Client Applications<br/>Web/Mobile/API]
+    end
+
+    subgraph "Infrastructure - Service Discovery"
+        EUREKA[📡 Eureka Server<br/>Port: 8761<br/>Service Registry]
+    end
+
+    subgraph "Product Service - Port 8081"
+        subgraph "Bootstrap Layer"
+            MAIN[🚀 ProductServiceApplication<br/>Main Entry Point]
+            CONFIG[⚙️ Configurations<br/>- UseCaseConfiguration<br/>- KafkaConfiguration<br/>- RedisConfiguration]
+        end
+
+        subgraph "Infrastructure Layer - Adapters"
+            REST[🌐 REST Controllers<br/>- ProductController<br/>- CategoryController<br/>Swagger UI]
+            
+            KAFKA_PUB[📤 Kafka Publisher<br/>KafkaEventPublisher<br/>Implements EventPublisherPort]
+            
+            KAFKA_CONS[📥 Kafka Consumer<br/>ProductEventConsumer<br/>Test/Demo purposes]
+            
+            JPA_REPO[💾 JPA Repositories<br/>- ProductJpaRepository<br/>- CategoryJpaRepository]
+            
+            REPO_ADAPT[🔌 Repository Adapters<br/>- ProductRepositoryAdapter<br/>- CategoryRepositoryAdapter<br/>Implements Domain Ports]
+        end
+
+        subgraph "Application Layer - Use Cases"
+            UC1[📋 CreateProductUseCase]
+            UC2[📋 GetProductByIdUseCase<br/>@Cacheable]
+            UC3[📋 GetAllProductsUseCase<br/>@Cacheable]
+            UC4[📋 UpdateStockUseCase<br/>@CacheEvict]
+            UC5[📋 DeleteProductUseCase<br/>@CacheEvict]
+            MAPPER[🔄 ProductMapper<br/>MapStruct<br/>Domain ↔ DTO]
+        end
+
+        subgraph "Domain Layer - Core Business Logic"
+            PRODUCT[🏢 Product Entity<br/>- Business Rules<br/>- Domain Events<br/>- Stock Management]
+            CATEGORY[🏢 Category Entity<br/>- Name<br/>- Description<br/>- Active Status]
+            EVENTS[⚡ Domain Events<br/>- ProductCreatedEvent<br/>- ProductStockUpdatedEvent]
+            PORTS[🔌 Ports Interfaces<br/>- ProductRepositoryPort<br/>- CategoryRepositoryPort<br/>- EventPublisherPort]
+            VO[💎 Value Objects<br/>- Money<br/>- Email]
+        end
+    end
+
+    subgraph "External Infrastructure"
+        subgraph "Databases"
+            POSTGRES[(🐘 PostgreSQL 16<br/>Port: 5432<br/>Main Database<br/>+ Flyway Migrations)]
+            REDIS[(🔴 Redis 7<br/>Port: 6379<br/>Cache Layer<br/>TTL: 5-30 min)]
+        end
+
+        subgraph "Message Broker"
+            KAFKA[📨 Apache Kafka 3.9<br/>Port: 9092<br/>Topics:<br/>- product-events<br/>- product-stock-events]
+            ZK[🐘 Zookeeper<br/>Port: 2181<br/>Kafka Coordination]
+        end
+    end
+
+    subgraph "Shared Libraries"
+        COMMON_DOMAIN[📦 common-domain<br/>- BaseEntity<br/>- DomainValueObject<br/>- DomainEvent<br/>- Exceptions]
+        COMMON_APP[📦 common-application<br/>- UseCase Interface<br/>- PageResponse]
+        COMMON_INFRA[📦 common-infrastructure<br/>- GlobalExceptionHandler<br/>- ErrorResponse]
+    end
+
+    subgraph "Monitoring & Observability"
+        ACTUATOR[📊 Spring Boot Actuator<br/>- /actuator/health<br/>- /actuator/metrics<br/>- /actuator/prometheus]
+        SWAGGER[📘 Swagger UI<br/>http://localhost:8081/swagger-ui.html<br/>API Documentation]
+    end
+
+    %% Client connections
+    CLIENT -->|HTTP REST| REST
+    CLIENT -->|Discovery| EUREKA
+
+    %% Service Registration
+    MAIN -->|Register| EUREKA
+
+    %% REST to Use Cases
+    REST -->|Call| UC1
+    REST -->|Call| UC2
+    REST -->|Call| UC3
+    REST -->|Call| UC4
+    REST -->|Call| UC5
+
+    %% Use Cases to Domain
+    UC1 -->|Create| PRODUCT
+    UC2 -->|Read| PRODUCT
+    UC3 -->|Read All| PRODUCT
+    UC4 -->|Update Stock| PRODUCT
+    UC5 -->|Delete| PRODUCT
+    
+    UC1 -->|Validate| CATEGORY
+
+    %% Use Cases to Mapper
+    UC1 -.->|Map| MAPPER
+    UC2 -.->|Map| MAPPER
+    UC3 -.->|Map| MAPPER
+    UC4 -.->|Map| MAPPER
+
+    %% Use Cases to Repository Ports
+    UC1 -->|via Port| REPO_ADAPT
+    UC2 -->|via Port| REPO_ADAPT
+    UC3 -->|via Port| REPO_ADAPT
+    UC4 -->|via Port| REPO_ADAPT
+    UC5 -->|via Port| REPO_ADAPT
+
+    %% Domain Events
+    PRODUCT -->|Generate| EVENTS
+
+    %% Repository Adapter to JPA
+    REPO_ADAPT -->|JPA| JPA_REPO
+
+    %% Repository Adapter to Event Publisher
+    REPO_ADAPT -->|Publish| KAFKA_PUB
+
+    %% Event Publisher to Kafka
+    KAFKA_PUB -->|Send Events| KAFKA
+
+    %% Kafka Consumer
+    KAFKA -->|Consume Events| KAFKA_CONS
+
+    %% JPA to Database
+    JPA_REPO -->|SQL| POSTGRES
+
+    %% Cache
+    UC2 -.->|Cache Hit| REDIS
+    UC3 -.->|Cache Hit| REDIS
+    UC1 -.->|Invalidate| REDIS
+    UC4 -.->|Invalidate| REDIS
+    UC5 -.->|Invalidate| REDIS
+
+    %% Kafka Coordination
+    KAFKA -.->|Coordination| ZK
+
+    %% Shared Libraries Dependencies
+    PRODUCT -.->|Extends| COMMON_DOMAIN
+    VO -.->|From| COMMON_DOMAIN
+    UC1 -.->|Implements| COMMON_APP
+    REST -.->|Uses| COMMON_INFRA
+
+    %% Monitoring
+    MAIN -->|Expose| ACTUATOR
+    REST -->|Documented by| SWAGGER
+
+    %% Styling
+    classDef clientStyle fill:#e1f5ff,stroke:#01579b,stroke-width:2px
+    classDef infraStyle fill:#fff3e0,stroke:#e65100,stroke-width:2px
+    classDef domainStyle fill:#f3e5f5,stroke:#4a148c,stroke-width:3px
+    classDef appStyle fill:#e8f5e9,stroke:#1b5e20,stroke-width:2px
+    classDef adapterStyle fill:#fff9c4,stroke:#f57f17,stroke-width:2px
+    classDef dbStyle fill:#fce4ec,stroke:#880e4f,stroke-width:2px
+    classDef sharedStyle fill:#e0f2f1,stroke:#004d40,stroke-width:2px
+    classDef monitorStyle fill:#f1f8e9,stroke:#33691e,stroke-width:2px
+
+    class CLIENT clientStyle
+    class EUREKA infraStyle
+    class PRODUCT,CATEGORY,EVENTS,PORTS,VO domainStyle
+    class UC1,UC2,UC3,UC4,UC5,MAPPER appStyle
+    class REST,KAFKA_PUB,KAFKA_CONS,JPA_REPO,REPO_ADAPT adapterStyle
+    class POSTGRES,REDIS,KAFKA,ZK dbStyle
+    class COMMON_DOMAIN,COMMON_APP,COMMON_INFRA sharedStyle
+    class ACTUATOR,SWAGGER monitorStyle
