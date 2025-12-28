@@ -1,5 +1,6 @@
 package com.techstore.product.infrastructure.persistence.adapter;
 
+import com.techstore.common.domain.exception.EntityNotFoundException;
 import com.techstore.product.domain.entity.Product;
 import com.techstore.product.domain.port.EventPublisherPort;
 import com.techstore.product.domain.port.ProductRepositoryPort;
@@ -15,10 +16,6 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * Adapter implementing ProductRepositoryPort using JPA.
- * This is the hexagonal architecture "output adapter".
- */
 @Slf4j
 @Component
 @RequiredArgsConstructor
@@ -32,16 +29,42 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
     public Product save(Product product) {
         log.debug("Saving product: {}", product.getId());
 
-        ProductJpaEntity jpaEntity = mapper.toJpaEntity(product);
+        // 1. Vérifier si le produit existe déjà en DB
+        Optional<ProductJpaEntity> existingEntity = jpaRepository.findById(product.getId());
+
+        ProductJpaEntity jpaEntity;
+
+        if (existingEntity.isPresent()) {
+            // MISE À JOUR : Réutiliser l'entité existante
+            jpaEntity = existingEntity.get();
+
+            // Mettre à jour les champs (ne pas créer une nouvelle entité)
+            jpaEntity.setName(product.getName());
+            jpaEntity.setDescription(product.getDescription());
+            jpaEntity.setPrice(product.getPrice().getAmount());
+            jpaEntity.setCurrency(product.getPrice().getCurrency().getCurrencyCode());
+            jpaEntity.setStock(product.getStock());
+            jpaEntity.setCategoryId(product.getCategoryId());
+            jpaEntity.setStatus(product.getStatus());
+            jpaEntity.setUpdatedAt(product.getUpdatedAt());
+            jpaEntity.setVersion(product.getVersion());
+
+        } else {
+            // CRÉATION : Nouvelle entité
+            jpaEntity = mapper.toJpaEntity(product);
+        }
+
+        // 2. Sauvegarder
         ProductJpaEntity saved = jpaRepository.save(jpaEntity);
 
-        // Publish domain events
+        // 3. Publier les événements
         product.getDomainEvents().forEach(event -> {
             log.debug("Publishing domain event: {}", event.getClass().getSimpleName());
             eventPublisher.publish(event);
         });
         product.clearDomainEvents();
 
+        // 4. Retourner le domain entity
         return mapper.toDomain(saved);
     }
 

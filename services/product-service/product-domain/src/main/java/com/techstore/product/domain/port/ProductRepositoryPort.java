@@ -16,7 +16,7 @@ public interface ProductRepositoryPort {
      * Save a product
      */
     Product save(Product product);
-
+    
     /**
      * Find product by ID
      */

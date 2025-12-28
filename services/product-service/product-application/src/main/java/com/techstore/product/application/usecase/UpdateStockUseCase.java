@@ -8,6 +8,7 @@ import com.techstore.product.domain.entity.Product;
 import com.techstore.product.domain.port.ProductRepositoryPort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.CacheEvict;
 
 import java.util.UUID;
 
@@ -21,6 +22,7 @@ public class UpdateStockUseCase {
     private final ProductRepositoryPort productRepository;
     private final ProductMapper productMapper;
 
+    @CacheEvict(value = "products", allEntries = true)
     public ProductResponse execute(UUID productId, UpdateStockRequest request) {
         log.info("Updating stock for product: {}, operation: {}, quantity: {}",
                 productId, request.getOperation(), request.getQuantity());

@@ -7,9 +7,9 @@
 
     <parent>
         <groupId>com.techstore</groupId>
-        <artifactId>techstore-parent</artifactId>
-        <version>1.0.0-SNAPSHOT</version>
-        <relativePath>../../../pom.xml</relativePath>
+        <artifactId>product-service</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>product-infrastructure</artifactId>
@@ -30,6 +30,7 @@
         <dependency>
             <groupId>com.techstore</groupId>
             <artifactId>common-infrastructure</artifactId>
+            <version>${project.version}</version>
         </dependency>
 
         <!-- Spring Boot Web -->
@@ -80,12 +81,6 @@
             <artifactId>spring-boot-starter-data-elasticsearch</artifactId>
         </dependency>
         -->
-
-        <!-- Spring Cloud Netflix Eureka Client -->
-        <dependency>
-            <groupId>org.springframework.cloud</groupId>
-            <artifactId>spring-cloud-starter-netflix-eureka-client</artifactId>
-        </dependency>
 
         <!-- SpringDoc OpenAPI -->
         <dependency>

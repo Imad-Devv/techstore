@@ -1,0 +1,51 @@
+<!-- order-service/pom.xml (parent) -->
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0
+         http://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>com.techstore</groupId>
+        <artifactId>techstore-parent</artifactId>
+        <version>1.0.0</version>
+        <relativePath>../../pom.xml</relativePath>
+    </parent>
+
+    <artifactId>product-service</artifactId>
+    <packaging>pom</packaging>
+    <name>Product Service</name>
+    <description>Product Service - Multi-module project</description>
+
+    <modules>
+        <module>product-domain</module>
+        <module>product-application</module>
+        <module>product-infrastructure</module>
+        <module>product-bootstrap</module>
+    </modules>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>com.techstore</groupId>
+                <artifactId>product-domain</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techstore</groupId>
+                <artifactId>product-application</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techstore</groupId>
+                <artifactId>product-infrastructure</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.techstore</groupId>
+                <artifactId>product-bootstrap</artifactId>
+                <version>${project.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+</project>
