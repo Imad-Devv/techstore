@@ -29,7 +29,11 @@ public class CategoryRepositoryAdapter implements CategoryRepositoryPort {
     public Category save(Category category) {
         log.debug("Saving category: {}", category.getId());
 
+        // SIMPLE : Toujours mapper vers JPA entity
         CategoryJpaEntity jpaEntity = mapper.toJpaEntity(category);
+
+        // Hibernate détecte automatiquement si c'est une création ou une mise à jour
+        // grâce à l'ID et la version (@Version)
         CategoryJpaEntity saved = jpaRepository.save(jpaEntity);
 
         return mapper.toDomain(saved);
@@ -69,5 +73,10 @@ public class CategoryRepositoryAdapter implements CategoryRepositoryPort {
     @Override
     public boolean existsById(UUID id) {
         return jpaRepository.existsById(id);
+    }
+
+    @Override
+    public long count() {
+        return jpaRepository.count();
     }
 }

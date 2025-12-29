@@ -27,7 +27,6 @@ public class CategoryJpaMapper {
                 .active(category.isActive())
                 .createdAt(category.getCreatedAt())
                 .updatedAt(category.getUpdatedAt())
-                // IMPORTANT: Ne pas set version pour permettre à JPA de détecter si c'est nouveau
                 .version(category.isNew() ? null : category.getVersion())
                 .build();
     }

@@ -41,6 +41,27 @@ services:
       timeout: 5s
       retries: 5
 
+  # PostgreSQL for Billing Service
+  postgres-billing:
+    image: postgres:16-alpine
+    container_name: techstore-billing
+    environment:
+      POSTGRES_DB: techstore_billing
+      POSTGRES_USER: techstore
+      POSTGRES_PASSWORD: techstore
+    ports:
+      - "5434:5432"
+    volumes:
+      - techstore-billing-data:/var/lib/postgresql/data
+      - ./docker/postgres/techstore_billing/init:/docker-entrypoint-initdb.d
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   # Redis Cache
   redis:
     image: redis:7-alpine
@@ -118,6 +139,7 @@ services:
 volumes:
   techstore-product-data:
   techstore-order-data:
+  techstore-billing-data:
 
 networks:
   techstore-network:

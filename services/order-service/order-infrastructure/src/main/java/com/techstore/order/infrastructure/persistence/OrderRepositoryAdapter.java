@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -33,8 +34,31 @@ public class OrderRepositoryAdapter implements OrderRepositoryPort {
     public Order save(Order order) {
         log.debug("Saving order: {}", order.getId());
 
+        Optional<OrderJpaEntity> existingEntity = jpaRepository.findById(order.getId());
+
         // 1. Convert to JPA entity
-        OrderJpaEntity jpaEntity = mapper.toJpaEntity(order);
+        OrderJpaEntity jpaEntity;
+
+        if (existingEntity.isPresent()) {
+            // MISE À JOUR : Charger et modifier l'entité existante
+            log.debug("Updating existing order: {}", order.getId());
+
+            // MISE À JOUR : Réutiliser l'entité existante
+            jpaEntity = existingEntity.get();
+
+            // Mettre à jour les champs
+            jpaEntity.setStatus(order.getStatus());
+            jpaEntity.setTotalAmount(order.getTotalAmount().getAmount());
+            jpaEntity.setCurrency(order.getTotalAmount().getCurrency().getCurrencyCode());
+
+            // Note: Les items ne changent pas après création, donc pas besoin de les mettre à jour
+        } else {
+            // CRÉATION : Nouvelle entité
+            log.debug("Creating new order");
+            jpaEntity = mapper.toJpaEntity(order);
+        }
+
+        jpaEntity.setUpdatedAt(Instant.now());
 
         // 2. Save to database
         OrderJpaEntity saved = jpaRepository.save(jpaEntity);

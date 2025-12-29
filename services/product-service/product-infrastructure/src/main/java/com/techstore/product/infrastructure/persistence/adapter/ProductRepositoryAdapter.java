@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
@@ -46,13 +47,14 @@ public class ProductRepositoryAdapter implements ProductRepositoryPort {
             jpaEntity.setStock(product.getStock());
             jpaEntity.setCategoryId(product.getCategoryId());
             jpaEntity.setStatus(product.getStatus());
-            jpaEntity.setUpdatedAt(product.getUpdatedAt());
             jpaEntity.setVersion(product.getVersion());
 
         } else {
             // CRÉATION : Nouvelle entité
             jpaEntity = mapper.toJpaEntity(product);
         }
+
+        jpaEntity.setUpdatedAt(Instant.now());
 
         // 2. Sauvegarder
         ProductJpaEntity saved = jpaRepository.save(jpaEntity);

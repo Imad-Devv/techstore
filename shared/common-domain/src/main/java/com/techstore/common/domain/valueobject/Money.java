@@ -72,6 +72,10 @@ public final class Money implements DomainValueObject, Comparable<Money> {
         return multiply(BigDecimal.valueOf(multiplier));
     }
 
+    public Money multiply(double multiplier) {
+        return multiply(BigDecimal.valueOf(multiplier));
+    }
+
     public Money divide(BigDecimal divisor) {
         return new Money(this.amount.divide(divisor, 2, RoundingMode.HALF_UP), this.currency);
     }

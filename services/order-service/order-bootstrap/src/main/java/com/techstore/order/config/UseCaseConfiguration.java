@@ -73,6 +73,13 @@ public class UseCaseConfiguration {
     }
 
     @Bean
+    public GetOrdersByStatusUseCase getOrdersByStatusUseCase(
+            OrderRepositoryPort orderRepository,
+            OrderMapper mapper) {
+        return new GetOrdersByStatusUseCase(orderRepository, mapper);
+    }
+
+    @Bean
     public OrderMapper orderMapper() {
         return new OrderMapper();
     }

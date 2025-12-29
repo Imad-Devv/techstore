@@ -3,6 +3,7 @@ package com.techstore.order.infrastructure.rest.controller;
 import com.techstore.order.application.dto.CreateOrderRequest;
 import com.techstore.order.application.dto.OrderResponse;
 import com.techstore.order.application.usecase.*;
+import com.techstore.order.domain.entity.OrderStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -31,6 +32,7 @@ public class OrderController {
     private final GetOrderByIdUseCase getOrderByIdUseCase;
     private final GetAllOrdersUseCase getAllOrdersUseCase;
     private final GetOrdersByCustomerUseCase getOrdersByCustomerUseCase;
+    private final GetOrdersByStatusUseCase getOrdersByStatusUseCase;
 
     /**
      * Create a new order
@@ -65,11 +67,24 @@ public class OrderController {
      * GET /api/orders
      */
     @GetMapping
-    public ResponseEntity<List<OrderResponse>> getAllOrders() {
-        log.debug("Getting all orders");
-        
+    public ResponseEntity<List<OrderResponse>> getAllOrders(
+            @RequestParam(required = false) String status) {
+
+        log.info("Getting orders with status filter: {}", status);
+
+        if (status != null && !status.isBlank()) {
+            try {
+                OrderStatus orderStatus = OrderStatus.valueOf(status.toUpperCase());
+                List<OrderResponse> orders = getOrdersByStatusUseCase.execute(orderStatus);
+                return ResponseEntity.ok(orders);
+            } catch (IllegalArgumentException e) {
+                log.error("Invalid status: {}", status);
+                return ResponseEntity.badRequest().build();
+            }
+        }
+
+        // Pas de filtre : retourner toutes les commandes
         List<OrderResponse> response = getAllOrdersUseCase.execute(null);
-        
         return ResponseEntity.ok(response);
     }
 
@@ -139,4 +154,5 @@ public class OrderController {
         
         return ResponseEntity.ok(response);
     }
+
 }

@@ -28,7 +28,6 @@ public class OrderJpaMapper {
                 .currency(order.getTotalAmount().getCurrency().getCurrencyCode())
                 .createdAt(order.getCreatedAt())
                 .updatedAt(order.getUpdatedAt())
-                // IMPORTANT: Ne pas set version pour permettre à JPA de détecter si c'est nouveau
                 .version(order.isNew() ? null : order.getVersion())
                 .build();
 
@@ -75,7 +74,6 @@ public class OrderJpaMapper {
                 .subtotal(item.getSubtotal().getAmount())
                 .createdAt(item.getCreatedAt())
                 .updatedAt(item.getUpdatedAt())
-                // IMPORTANT: Ne pas set version pour permettre à JPA de détecter si c'est nouveau
                 .version(item.isNew() ? null : item.getVersion())
                 .build();
     }

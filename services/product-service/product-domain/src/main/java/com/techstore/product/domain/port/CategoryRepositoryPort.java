@@ -22,4 +22,6 @@ public interface CategoryRepositoryPort {
     void deleteById(UUID id);
 
     boolean existsById(UUID id);
+
+    long count();
 }

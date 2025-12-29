@@ -53,6 +53,7 @@
         <!-- Services -->
         <module>services/order-service</module>
         <module>services/product-service</module>
+        <module>services/billing-service</module>
     </modules>
 
     <dependencyManagement>

@@ -44,7 +44,6 @@ public class ProductJpaMapper {
                 .status(product.getStatus())
                 .createdAt(product.getCreatedAt())
                 .updatedAt(product.getUpdatedAt())
-                // IMPORTANT: Ne pas set version pour permettre à JPA de détecter si c'est nouveau
                 .version(product.isNew() ? null : product.getVersion())
                 .build();
     }
