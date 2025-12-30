@@ -7,7 +7,7 @@
 
     <parent>
         <groupId>com.techstore</groupId>
-        <artifactId>techstore-parent</artifactId>
+        <artifactId>techstore-backend</artifactId>
         <version>1.0.0</version>
         <relativePath>../../pom.xml</relativePath>
     </parent>
