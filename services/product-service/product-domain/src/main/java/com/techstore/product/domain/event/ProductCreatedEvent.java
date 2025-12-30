@@ -18,14 +18,16 @@ public class ProductCreatedEvent implements DomainEvent {
     private final String productName;
     private final Money price;
     private final int initialStock;
+    private final UUID categoryId;
 
-    public ProductCreatedEvent(UUID productId, String productName, Money price, int initialStock) {
+    public ProductCreatedEvent(UUID productId, String productName, Money price, int initialStock, UUID categoryId) {
         this.eventId = UUID.randomUUID();
         this.occurredOn = Instant.now();
         this.aggregateId = productId;
         this.productName = productName;
         this.price = price;
         this.initialStock = initialStock;
+        this.categoryId = categoryId;
     }
 
     @Override

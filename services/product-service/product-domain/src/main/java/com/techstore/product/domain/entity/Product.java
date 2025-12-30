@@ -43,7 +43,7 @@ public class Product extends BaseEntity {
         this.status = ProductStatus.ACTIVE;
 
         // Register domain event
-        registerEvent(new ProductCreatedEvent(this.id, this.name, this.price, this.stock));
+        registerEvent(new ProductCreatedEvent(this.id, this.name, this.price, this.stock, this.categoryId));
     }
 
     // Constructor pour reconstruction (depuis DB)
@@ -93,7 +93,7 @@ public class Product extends BaseEntity {
         this.stock -= quantity;
         markAsUpdated();
 
-        registerEvent(new ProductStockUpdatedEvent(this.id, oldStock, this.stock, "DECREMENT"));
+        registerEvent(new ProductStockUpdatedEvent(this.id, this.name, oldStock, this.stock, "DECREMENT"));
     }
 
     public void incrementStock(int quantity) {
@@ -105,7 +105,7 @@ public class Product extends BaseEntity {
         this.stock += quantity;
         markAsUpdated();
 
-        registerEvent(new ProductStockUpdatedEvent(this.id, oldStock, this.stock, "INCREMENT"));
+        registerEvent(new ProductStockUpdatedEvent(this.id, this.name, oldStock, this.stock, "INCREMENT"));
     }
 
     public void activate() {

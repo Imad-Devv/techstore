@@ -47,6 +47,7 @@ public class KafkaEventPublisher implements EventPublisherPort {
                 .price(event.getPrice().getAmount())
                 .currency(event.getPrice().getCurrency().getCurrencyCode())
                 .initialStock(event.getInitialStock())
+                .categoryId(event.getCategoryId())
                 .build();
 
         String key = event.getAggregateId().toString();
@@ -72,6 +73,7 @@ public class KafkaEventPublisher implements EventPublisherPort {
                 .eventType(event.getEventType())
                 .occurredOn(event.getOccurredOn())
                 .productId(event.getAggregateId())
+                .productName(event.getName())
                 .oldStock(event.getOldStock())
                 .newStock(event.getNewStock())
                 .operation(event.getOperation())

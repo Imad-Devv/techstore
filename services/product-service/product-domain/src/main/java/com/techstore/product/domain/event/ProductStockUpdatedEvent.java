@@ -17,14 +17,17 @@ public class ProductStockUpdatedEvent implements DomainEvent {
     private final int oldStock;
     private final int newStock;
     private final String operation;
+    private final String name;
 
-    public ProductStockUpdatedEvent(UUID productId, int oldStock, int newStock, String operation) {
+    public ProductStockUpdatedEvent(UUID productId, String name, int oldStock, int newStock, String operation) {
+
         this.eventId = UUID.randomUUID();
         this.occurredOn = Instant.now();
         this.aggregateId = productId;
         this.oldStock = oldStock;
         this.newStock = newStock;
         this.operation = operation;
+        this.name = name;
     }
 
     @Override

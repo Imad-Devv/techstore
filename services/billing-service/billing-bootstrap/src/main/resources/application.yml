@@ -139,13 +139,12 @@ management:
   endpoint:
     health:
       show-details: always
-    batch:
-      enabled: true
   metrics:
     tags:
       application: ${spring.application.name}
-    export:
-      prometheus:
+  prometheus:
+    metrics:
+      export:
         enabled: true
   tracing:
     sampling:
