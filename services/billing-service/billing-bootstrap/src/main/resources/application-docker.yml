@@ -1,0 +1,20 @@
+spring:
+  application:
+    name: billing-service
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://postgres-billing:5432/techstore_billing}
+    username: ${SPRING_DATASOURCE_USERNAME:techstore}
+    password: ${SPRING_DATASOURCE_PASSWORD:techstore}
+  kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:techstore-kafka:29092}
+eureka:
+  client:
+    service-url:
+      defaultZone: ${EUREKA_CLIENT_SERVICE_URL_DEFAULTZONE:http://eureka-server:8761/eureka/}
+server:
+  port: 8083
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics

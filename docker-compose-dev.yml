@@ -1,0 +1,185 @@
+services:
+  # PostgreSQL for Product Service
+  postgres-product:
+    image: postgres:16-alpine
+    container_name: techstore-product
+    environment:
+      POSTGRES_DB: techstore_products
+      POSTGRES_USER: techstore
+      POSTGRES_PASSWORD: techstore
+    ports:
+      - "5432:5432"
+    volumes:
+      - techstore-product-data:/var/lib/postgresql/data
+      - ./docker/postgres/techstore_products/init:/docker-entrypoint-initdb.d
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL for Order Service
+  postgres-order:
+    image: postgres:16-alpine
+    container_name: techstore-order
+    environment:
+      POSTGRES_DB: techstore_orders
+      POSTGRES_USER: techstore
+      POSTGRES_PASSWORD: techstore
+    ports:
+      - "5433:5432"
+    volumes:
+      - techstore-order-data:/var/lib/postgresql/data
+      - ./docker/postgres/techstore_orders/init:/docker-entrypoint-initdb.d
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # PostgreSQL for Billing Service
+  postgres-billing:
+    image: postgres:16-alpine
+    container_name: techstore-billing
+    environment:
+      POSTGRES_DB: techstore_billing
+      POSTGRES_USER: techstore
+      POSTGRES_PASSWORD: techstore
+    ports:
+      - "5434:5432"
+    volumes:
+      - techstore-billing-data:/var/lib/postgresql/data
+      - ./docker/postgres/techstore_billing/init:/docker-entrypoint-initdb.d
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U techstore"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Redis Cache
+  redis:
+    image: redis:7-alpine
+    container_name: techstore-redis
+    ports:
+      - "6379:6379"
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # Zookeeper
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.6.0
+    container_name: techstore-zookeeper
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    ports:
+      - "2181:2181"
+    networks:
+      - techstore-network
+
+  # Kafka
+  kafka:
+    image: confluentinc/cp-kafka:7.6.0
+    container_name: techstore-kafka
+    depends_on:
+      - zookeeper
+    ports:
+      - "9092:9092"
+      - "29092:29092"
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: techstore-zookeeper:2181
+
+      # Deux listeners : un pour Docker (29092) et un pour Host (9092)
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://techstore-kafka:29092,EXTERNAL://localhost:9092
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+      KAFKA_LISTENERS: INTERNAL://0.0.0.0:29092,EXTERNAL://0.0.0.0:9092
+
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+      KAFKA_NUM_PARTITIONS: 3
+    networks:
+      - techstore-network
+    healthcheck:
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092 || exit 1"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+      start_period: 60s
+
+  # Kafka UI
+  kafka-ui:
+    image: provectuslabs/kafka-ui:latest
+    container_name: techstore-kafka-ui
+    depends_on:
+      - kafka
+    ports:
+      - "8090:8080"
+    environment:
+      KAFKA_CLUSTERS_0_NAME: local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: techstore-kafka:29092  # ← Port interne Docker
+      KAFKA_CLUSTERS_0_ZOOKEEPER: techstore-zookeeper:2181
+    networks:
+      - techstore-network
+
+  # Prometheus
+  prometheus:
+    image: prom/prometheus:latest
+    container_name: techstore-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./docker/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.path=/prometheus'
+      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
+      - '--web.console.templates=/usr/share/prometheus/consoles'
+    networks:
+      - techstore-network
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  # Grafana
+  grafana:
+    image: grafana/grafana:latest
+    container_name: techstore-grafana
+    ports:
+      - "3000:3000"
+    environment:
+      - GF_SECURITY_ADMIN_USER=admin
+      - GF_SECURITY_ADMIN_PASSWORD=admin
+      - GF_USERS_ALLOW_SIGN_UP=false
+    volumes:
+      - ./docker/grafana/provisioning:/etc/grafana/provisioning
+      - grafana-data:/var/lib/grafana
+    networks:
+      - techstore-network
+    depends_on:
+      - prometheus
+
+volumes:
+  techstore-product-data:
+  techstore-order-data:
+  techstore-billing-data:
+  prometheus-data:
+  grafana-data:
+
+networks:
+  techstore-network:
+    driver: bridge

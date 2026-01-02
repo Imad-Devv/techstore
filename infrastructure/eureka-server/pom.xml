@@ -7,9 +7,9 @@
 
     <parent>
         <groupId>com.techstore</groupId>
-        <artifactId>techstore-backend</artifactId>
+        <artifactId>infrastructure</artifactId>
         <version>1.0.0</version>
-        <relativePath>../../pom.xml</relativePath>
+        <relativePath>../pom.xml</relativePath>
     </parent>
 
     <artifactId>eureka-server</artifactId>
